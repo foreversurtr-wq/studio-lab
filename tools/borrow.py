@@ -290,7 +290,8 @@ def destination(source):
 
 
 def hint(source, search):
-    paths = [VENDOR] + sorted({VENDOR / destination(p) for p in search if p != COLL})
+    paths = [VENDOR] + sorted({VENDOR / destination(p) for p in search if p != COLL},
+                              key=lambda p: p.as_posix())
     env = shlex.quote(os.pathsep.join(map(str, paths)))
     module = destination(source).with_suffix("").parts
     if module[-1] == "__init__":
@@ -360,7 +361,7 @@ def borrow(args):
     # Preflight the complete graph before replacing even one dependency.
     writes = {}
     pinned = []
-    for src, content in sorted(files.items()):
+    for src, content in sorted(files.items(), key=lambda item: destination(item[0]).as_posix()):
         name = destination(src).as_posix()
         if name.casefold() == MANIFEST.casefold():
             raise ValueError(f"reserved destination: {name}")
