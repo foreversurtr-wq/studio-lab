@@ -100,7 +100,9 @@ def ocio_reference():
         "luts/luminance_compensation_bt2020.cube": "e3f5adcd8c08f77a96be141e8d504d58125cc80216a7a641abc970c85840cfd2",
     }
     for filename, digest in expected.items():
-        actual = hashlib.sha256((OCIO / filename).read_bytes()).hexdigest()
+        # Blender's Windows release ships identical text OCIO/LUT files with CRLF.
+        data = (OCIO / filename).read_bytes().replace(b"\r\n", b"\n")
+        actual = hashlib.sha256(data).hexdigest()
         require(actual == digest, f"Local OCIO reference changed {filename} ({actual})")
     return dict(sha256=expected, files=len(expected))
 
