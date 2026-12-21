@@ -1,0 +1,24 @@
+{
+  "shot": "lotus",
+  "frame": 128,
+  "fps": 24,
+  "resolution": [1120, 560],
+  "camera": "Camera • dolly (65 mm)",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF for metal, porcelain and water, with separate emission shaders",
+  "texture_roles": {
+    "source/lotus.py metal": "Object-space noise drives base color, roughness and bump",
+    "source/lotus.py porcelain": "Generated Z gradient drives emission color",
+    "source/lotus.py water": "Procedural noise drives bump over geometric waves"
+  },
+  "alpha_mode": "none (RGB EXR)",
+  "color_space": "Linear Rec.709 (lin_rec709_scene)",
+  "ocio_config": "Blender 5.2 datafiles/colormanagement/config.ocio reference. Render-time config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, -0.26 EV, gamma 1",
+  "passes": [
+    "Combined", "Noisy Image", "Combined_Dusk", "Combined_Blade",
+    "Combined_Drift", "Combined_Silk", "Combined_Ember", "Combined_Shore"
+  ],
+  "verification_state": "Verified plates/0128.exr (88 spp cap, denoised Combined, raw Noisy Image). Separate verified Metal master preview/荷灯.mp4 covers F0–191 at 1600×800, 18 spp cap."
+}

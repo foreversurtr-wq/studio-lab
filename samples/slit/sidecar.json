@@ -1,0 +1,24 @@
+{
+  "shot": "slit",
+  "frame": 48,
+  "fps": 24,
+  "resolution": [1600, 800],
+  "camera": "Slow dolly (76 mm, f/4)",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF for chased metals and coated timber",
+  "texture_roles": {
+    "source/slit.py metal": "Procedural noise drives base color, roughness and bump",
+    "source/slit.py timber": "Object-space rings and noise drive wood color and bump"
+  },
+  "alpha_mode": "opaque (Combined RGBA, A=1 at Early F48)",
+  "color_space": "Linear Rec.709 (lin_rec709_scene), Object Index is data",
+  "ocio_config": "Blender 5.2 datafiles/colormanagement/config.ocio reference. Render-time config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, -0.28 EV, gamma 1",
+  "passes": [
+    "Combined", "Object Index", "Diffuse Direct", "Diffuse Indirect", "Diffuse Color",
+    "Glossy Direct", "Glossy Indirect", "Glossy Color", "Combined_Courtyard",
+    "Combined_Lattice", "Combined_Glint", "Combined_Inlay"
+  ],
+  "verification_state": "Phase 1 verified Blender 5.2.3 LTS Metal. candidates/1B-r2/exr/Early/0048.exr uses fixed 64 spp without denoising. Early and Late F0–95 playback renders use an 18 spp cap. Technical receipts passed, review pending."
+}

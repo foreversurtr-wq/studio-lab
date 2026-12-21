@@ -1,0 +1,34 @@
+{
+  "shot": "pavilion",
+  "frame": 143,
+  "frame_range": [0, 144],
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "CAD_Uniform linear arc and Cinema_Choreo rising orbit. Shared set and lighting. F143 marks the open dome.",
+  "world_unit": "m",
+  "material_model": "Native Cycles Principled surfaces with procedural patina, stone relief, gilding, emissive lantern and height-dependent world scatter.",
+  "texture_roles": {
+    "Petals": "Object-space noise mixes bronze and verdigris, with fine cast relief.",
+    "Plinth": "Carved stone profiles with procedural soot and grain.",
+    "Sanctum": "Warm emission behind brass tracery. No external images."
+  },
+  "alpha_mode": "none (opaque RGB)",
+  "color_space": "Scene-linear Rec.709 to display-referred 8-bit sRGB PNG",
+  "ocio_config": "Blender 5.2 bundled datafiles/colormanagement/config.ocio reference. LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, 0 EV, gamma 1",
+  "viewing_target": {
+    "description": "sRGB playback, 1-13-1. BT.709 matrix conversion to TV range.",
+    "codec_name": "h264",
+    "profile": "High",
+    "level": 41,
+    "crf": 16,
+    "pix_fmt": "yuv420p",
+    "color_primaries": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_space": "bt709",
+    "color_range": "tv"
+  },
+  "passes": ["Combined"],
+  "verification_state": "CPU scene and stereo PCM24 checks passed on Python 3.9 and 3.12. Blender 5.2.3 headless save and reopen passed with zero baked seek drift and zero pin penetration. Cycles Metal renders, rendered-picture conform and human review pending."
+}

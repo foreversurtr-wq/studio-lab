@@ -1,0 +1,20 @@
+.work/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+samples/*/rig/renders/
+
+
+# Local research snapshots and derived offline reader. Do not publish.
+/studies/private/
+/图书馆.html
+/图书馆.html.tmp
+/审片台.html
+/审片台.html.tmp
+/catalog.md
+/catalog.md.tmp
+
+# Rebuilt from the plates and panel template.
+/samples/lotus/荷灯调光台.html
+/samples/*/candidates/

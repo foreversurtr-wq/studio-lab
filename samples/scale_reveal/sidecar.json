@@ -1,0 +1,33 @@
+{
+  "shot": "scale_reveal",
+  "frame": 71,
+  "frame_range": [0, 72],
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Cam_LowPullback, Cam_PolePass, Cam_BayAscend. Three perspective rigs from scale_reveal_architecture. F71 is the common end mark.",
+  "world_unit": "m",
+  "material_model": "Native Cycles shaders. Procedural wet paving, modular stone bays and warm emissive slits.",
+  "texture_roles": {
+    "Courtyard": "dressing.wet_asphalt_puddle in world metres. Surface noise drives albedo, roughness, coat and relief.",
+    "Facade": "Procedural weathering and repeated physical reveals. No external textures."
+  },
+  "alpha_mode": "none (opaque RGB)",
+  "color_space": "Scene-linear Rec.709 to display-referred 8-bit sRGB PNG",
+  "ocio_config": "Blender 5.2 bundled datafiles/colormanagement/config.ocio reference. LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, 0 EV, gamma 1",
+  "viewing_target": {
+    "description": "sRGB playback, 1-13-1. Preserve the PNG transfer through BT.709 matrix conversion to TV range.",
+    "codec_name": "h264",
+    "profile": "High",
+    "level": 41,
+    "crf": 16,
+    "pix_fmt": "yuv420p",
+    "color_primaries": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_space": "bt709",
+    "color_range": "tv"
+  },
+  "passes": ["Combined"],
+  "verification_state": "Full 216-frame Cycles Metal HD renders (F0–71 across 3 cameras, 24 spp) and 4 full-motion H.264 High 4.1 1-13-1 MP4 deliveries completed and receipt-verified in final/ (placeholder=false, flow=watch); keyframe smoke holds remain in dry-run/. Human review pending."
+}

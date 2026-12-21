@@ -1,0 +1,21 @@
+{
+  "shot": "halo",
+  "frame": 3,
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Dolly (45 mm, 36 mm sensor width)",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF, Diffuse BSDF and a single emissive aperture",
+  "texture_roles": {
+    "samples/slit/source/slit.py timber": "Procedural wood color and bump",
+    "samples/slit/source/slit.py metal": "Procedural metal color, roughness and bump",
+    "source/scene.py Twilight": "Generated Z gradient drives sky diffuse color"
+  },
+  "alpha_mode": "opaque (Combined RGBA, A=1 at F3, RGB optics processing)",
+  "color_space": "Linear Rec.709 (lin_rec709_scene)",
+  "ocio_config": "relight.processor uses STUDIO_OCIO or Blender 5.2 datafiles/colormanagement/config.ocio. Historical config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, 0 EV, gamma 1",
+  "passes": ["Combined", "Emission", "Noisy Image"],
+  "verification_state": "Phase 1 verified Blender 5.2.3 LTS Metal, 16 spp. candidates/03/shot.json and metrics.json cover F0–47. Clean and Optics share the same EXRs, including exr/0003.exr."
+}

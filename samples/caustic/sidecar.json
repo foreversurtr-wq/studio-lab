@@ -1,0 +1,20 @@
+{
+  "shot": "caustic",
+  "frame": 24,
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Slow crossing (50 mm)",
+  "world_unit": "m",
+  "material_model": "Cycles Glass BSDF for water and three-band dispersive glass, MNEE water caustics, diffuse receivers and Principled BSDF solids",
+  "texture_roles": {
+    "caustics.spectrum / Exit irradiance • RGB": "Generated 256×256 float Non-Color irradiance on the curved gem receiver",
+    "caustics.stone": "Procedural noise modulates the stone color"
+  },
+  "alpha_mode": "none (RGB EXR and PNG)",
+  "color_space": "Linear Rec.709 for temporary 32-bit EXR and band composition, 8-bit sRGB PNG",
+  "ocio_config": "Blender 5.2 DATAFILES/colormanagement/config.ocio via caustics.display. Historical config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, -0.46 EV, gamma 1",
+  "passes": ["Combined"],
+  "verification_state": "Phase 1 verified Blender 5.2.3 LTS Metal, 32 spp cap. candidates/05/metrics.json covers NoCaustic and Caustics F0–47. Caustics/0024.png includes separate cropped red and blue renders."
+}

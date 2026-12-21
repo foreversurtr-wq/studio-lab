@@ -1,0 +1,34 @@
+{
+  "shot": "konbini",
+  "frame": 408,
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Cam_03_WarmCoffee at F408. Cam_01_Approach [0,144) 30–34 mm f/3.2, Cam_02_RainWindow [144,288) 40 mm f/4, Cam_03_WarmCoffee [288,432) 65 mm f/3.2, Cam_04_BeaconPullback [432,576) 40–29 mm f/3.5.",
+  "world_unit": "m",
+  "material_model": "Blender 5.2 Cycles Metal, native Principled BSDF, procedural surface weathering and emissive practicals",
+  "texture_roles": {
+    "procedural facade and asphalt": "Rain staining, roughness and wet reflections",
+    "procedural shop glass": "Condensation and water beads",
+    "procedural surface relief": "Road ripples, coffee enamel, paper and knit",
+    "procedural steam": "Noise and view-dependent transparency on animated wisps"
+  },
+  "alpha_mode": "none (RGB PNG)",
+  "color_space": "Linear Rec.709 scene to display-referred sRGB PNG",
+  "ocio_config": "Blender 5.2 datafiles/colormanagement/config.ocio reference. Render-time LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, 0 EV, gamma 1",
+  "viewing_target": {
+    "description": "Preserve sRGB display values with BT.709 primaries and matrix, 1-13-1, TV range.",
+    "codec_name": "h264",
+    "profile": "High",
+    "level": 41,
+    "crf": 16,
+    "pix_fmt": "yuv420p",
+    "color_primaries": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_space": "bt709",
+    "color_range": "tv"
+  },
+  "passes": ["Combined"],
+  "verification_state": "Full 576-frame Cycles Metal HD renders (F0–575 across 4 shots, 24 spp) and full-motion H.264 High 4.1 1-13-1 MP4 delivery with 48 kHz ALAC audio completed and receipt-verified in final/ (placeholder=false, flow=watch); labeled smoke holds remain in dry-run/. Human review pending."
+}

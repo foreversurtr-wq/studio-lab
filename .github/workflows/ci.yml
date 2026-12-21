@@ -1,0 +1,77 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install media dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1 libxi6 libxrender1 libxkbcommon0 libgl1 libsm6 zstd libxxf86vm1 libxfixes3 libegl1 libxcursor1 libxinerama1 libxrandr2
+          python3 -m pip install -r requirements.txt
+      - name: Install Blender for read-only scene inventory
+        working-directory: ${{ runner.temp }}
+        run: |
+          base=https://download.blender.org/release/Blender5.2
+          package=blender-5.2.3-linux-x64
+          curl -fsSLO "$base/$package.tar.xz"
+          curl -fsSLO "$base/blender-5.2.3.sha256"
+          grep -F "$package.tar.xz" blender-5.2.3.sha256 | sha256sum -c -
+          tar -xf "$package.tar.xz"
+          echo "$PWD/$package" >> "$GITHUB_PATH"
+      - run: python3 -B tools/check_studio.py
+      - run: python3 -B tools/release_audit.py --strict
+
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt zstandard
+      - name: Install FFmpeg if missing
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue) -or
+              !(Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install -y ffmpeg
+          }
+      - name: Verify and install Blender for scene inventory
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $base = 'https://download.blender.org/release/Blender5.2'
+          $package = 'blender-5.2.3-windows-x64'
+          $zip = "$package.zip"
+          $manifest = 'blender-5.2.3.sha256'
+          Invoke-WebRequest "$base/$manifest" -OutFile $manifest
+          Invoke-WebRequest "$base/$zip" -OutFile $zip
+          $pattern = '^([0-9a-fA-F]{64})\s+\*?' + [regex]::Escape($zip) + '$'
+          $entries = @(Select-String -Path $manifest -Pattern $pattern)
+          if ($entries.Count -ne 1) { throw "Missing or ambiguous checksum for $zip" }
+          $expected = $entries[0].Matches[0].Groups[1].Value
+          if ((Get-FileHash -Path $zip -Algorithm SHA256).Hash -ne $expected) {
+            throw "Blender SHA-256 mismatch"
+          }
+          Expand-Archive -LiteralPath $zip -DestinationPath .
+          if (!(Test-Path "$package/blender.exe")) { throw 'Missing Blender executable' }
+          (Resolve-Path $package).Path | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: python -B tools/check_studio.py
+      - run: python -B tools/release_audit.py --strict

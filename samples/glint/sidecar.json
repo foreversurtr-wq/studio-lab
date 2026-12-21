@@ -1,0 +1,21 @@
+{
+  "shot": "glint",
+  "frame": 24,
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Dolly arc (62 mm, 36 mm sensor width)",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF with Raw and Filtered bronze slope distributions and procedural timber",
+  "texture_roles": {
+    "microsurface.assets / SL Mean": "Generated floating-point mean tangent slopes, Non-Color",
+    "microsurface.assets / SL Products": "Generated floating-point second moments of slopes, Non-Color",
+    "microsurface.timber": "Procedural wood color, roughness and bump"
+  },
+  "alpha_mode": "none (RGB PNG)",
+  "color_space": "Linear Rec.709 scene, display-referred 16-bit sRGB PNG",
+  "ocio_config": "Blender 5.2 datafiles/colormanagement/config.ocio reference. Render-time config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, -0.28 EV, gamma 1",
+  "passes": ["Combined"],
+  "verification_state": "Phase 1 verified Blender 5.2.3 LTS Metal, 16 spp. candidates/04/metrics.json records Raw and Filtered F0–47. Reference plate is Filtered/0024.png."
+}

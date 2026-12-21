@@ -1,0 +1,33 @@
+{
+  "shot": "key",
+  "frame": 96,
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Cam_Hands at F96 (52 mm, f/8). Other cameras Cam_Wide (44 mm, f/5.6) and Cam_Listener (38–42 mm over the shot, f/4).",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF, Filtered bronze tuned for brass, procedural timber and emissive accents",
+  "texture_roles": {
+    "microsurface.assets / SL Mean": "Packed float mean tangent slopes from hammer(n=128), Non-Color",
+    "microsurface.assets / SL Products": "Packed float second moments of slopes, Non-Color",
+    "microsurface.timber": "Procedural wood color, roughness and bump"
+  },
+  "alpha_mode": "none (RGB PNG)",
+  "color_space": "Linear Rec.709 scene, display-referred 8-bit sRGB PNG",
+  "ocio_config": "Blender 5.2 datafiles/colormanagement/config.ocio reference. Render-time config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, 0 EV, gamma 1",
+  "viewing_target": {
+    "description": "sRGB display-referred H.264 High 4.1 for playback. Preserve the AgX PNG transfer with BT.709 primaries and matrix, 1-13-1, TV range.",
+    "codec_name": "h264",
+    "profile": "High",
+    "level": 41,
+    "crf": 16,
+    "pix_fmt": "yuv420p",
+    "color_primaries": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_space": "bt709",
+    "color_range": "tv"
+  },
+  "passes": ["Combined", "Combined_Tungsten", "Combined_Monsoon", "Combined_Bounce", "Combined_Glint"],
+  "verification_state": "Blender 5.2.3 LTS Metal HD, 1280×720, 24 spp, all 648 frames (3 cameras × F0–215) rendered and assembled into CutA_Linger and CutB_Business (H.264 High 4.1, 1-13-1, TV range, 216 frames, 432,000 stereo samples, -18.1 LUFS, -4.5 dBTP, pcm_max_delta=0, 674 verified receipt files each, flow=watch). Scene light groups listed here, RGB PNG only on disk. Human normal-speed review pending."
+}

@@ -1,0 +1,25 @@
+{
+  "shot": "shaft",
+  "frame": 40,
+  "fps": 24,
+  "resolution": [1600, 800],
+  "camera": "Crossing (29 mm)",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF, emission and world-space mist using Volume Coefficients",
+  "texture_roles": {
+    "samples/slit/source/slit.py timber": "Procedural rings and noise drive wood color and bump",
+    "samples/slit/source/slit.py metal": "Procedural color, roughness and bump for brass and slate",
+    "collections/lighting/volume.py": "Advected world-space noise modulates the stratified medium"
+  },
+  "alpha_mode": "opaque (Combined RGBA, A=1 at F40)",
+  "color_space": "Linear Rec.709 (lin_rec709_scene), index, normal, roughness and depth are data",
+  "ocio_config": "relight.processor uses STUDIO_OCIO or Blender 5.2 datafiles/colormanagement/config.ocio. Historical config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, -0.28 EV, gamma 1",
+  "passes": [
+    "Combined", "Object Index", "Volume Direct", "Volume Indirect",
+    "Denoising Albedo", "Denoising Specular Albedo", "Denoising Normal",
+    "Denoising Roughness", "Denoising Depth", "Combined_Beam", "Combined_Sky", "Combined_Practical"
+  ],
+  "verification_state": "Phase 1 verified Blender 5.2.3 LTS Metal. candidates/02/exr/0040.exr is an undenoised plate from F0–95, 20 spp cap, zero volume bounces. Beam and Stratified technical receipts passed, review pending."
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>荷灯 · 光影调光台 / Studio Lab</title>
+<style>
+:root{--paper:#efece2;--gold:#edbc80;--dim:#aaa9a3;--line:#323637;--night:#111516;--mint:#82c5bb}
+*{box-sizing:border-box}
+body{margin:0;background:#101314;color:var(--paper);font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-weight:400}
+button,a,input{font:inherit;color:inherit;cursor:pointer}
+button,a{padding:0;background:transparent;border:0;touch-action:manipulation;text-decoration:none;transition:color .14s,background .14s}
+button:hover,a:hover{color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+header,main,footer{width:min(1510px,93%);margin:0 auto}
+header,footer,.row,.rowtitle,.status,.head,#watch,.actions,.switch,.footline{display:flex;align-items:center;justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:13px;font-size:16px;font-weight:480;letter-spacing:1.8px}
+.brand-icon{width:38px;stroke:var(--gold);fill:none;stroke-width:1.1}
+.index,small,.mono,sub,output{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;letter-spacing:.7px}
+.index{color:var(--dim);font-size:11px}
+.head{padding:clamp(18px,3vh,38px) 0 22px}
+h1{display:flex;align-items:baseline;gap:18px;font:400 34px/1.4 "Songti SC","STSong",serif;letter-spacing:4px;margin:0}
+h1 span{color:var(--dim);font:12px/1.5 ui-monospace,monospace;letter-spacing:2px}
+#watch{gap:10px;border:1px solid #6b5945;border-radius:4px;color:#f3cd99;font-weight:500;padding:10px 16px}
+#watch:hover,.strong:hover{background:#f0c591;color:#171617}
+#watch svg{width:13px;height:14px;fill:currentColor}
+#watch small{font-size:10px;opacity:.72;padding-left:4px}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,25vw,355px);gap:clamp(22px,2.6vw,48px)}
+.stage{position:relative;aspect-ratio:2;background:#070d0e;overflow:hidden;border-radius:4px}
+#image{width:100%;height:100%;display:block}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+#loading[hidden]{display:none}
+#baseline{position:absolute;left:18px;top:18px;background:#0c1215d9;padding:6px 12px;color:var(--gold);border-radius:3px}
+.status{color:#93999a;font-size:11px;padding:12px 0 21px}
+.status span:first-child{color:var(--paper)}
+.switch{justify-content:start;gap:8px}
+.switch button,.strong{padding:9px 14px;border:1px solid #393f3f;border-radius:4px;color:#cdcfcc;font-size:13px}
+.switch button.on{background:#2b3030;color:var(--paper);border-color:#727673}
+.switch small{font-size:11px;color:#929997;margin-right:8px}
+.switch .on small{color:var(--gold)}
+#compare{margin-left:auto;user-select:none;-webkit-user-select:none;touch-action:none}
+#compare.on{color:#f8d19f;background:#433526}
+h2{font-size:16px;font-weight:500;margin:0;letter-spacing:1px}
+.desc{color:var(--dim);line-height:1.75;margin:17px 0 0;font-size:13px}
+.panel{padding:1px 0 0}
+.reset{color:#bcbfbd;font-size:13px}
+.row{border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 5px}
+.row small{color:#918e86;font-size:11px;margin-left:5px}
+.strip{padding:clamp(8px,1.3vh,15px) 0 2px}
+.rowtitle{font-size:14px;line-height:20px}
+.rowtitle label{display:flex;align-items:baseline;gap:9px}
+.rowtitle small{font-size:10px;color:#898f8e}
+.eye{width:20px;height:20px;margin-right:12px;position:relative;display:grid;place-items:center;color:#d1d6d3}
+.eye svg{width:18px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55}
+.eye[aria-pressed=false]{color:#717474}
+.eye[aria-pressed=false]:after{content:"";background:currentColor;position:absolute;top:10px;width:19px;height:1.4px;transform:rotate(-40deg)}
+output{margin-left:auto;font-size:12px;color:var(--c);min-width:62px;text-align:right;cursor:default}
+input[type=range]{display:block;width:calc(100% - 32px);margin:1px 0 0 32px;height:19px;appearance:none;-webkit-appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#484e4f 0%,#484e4f var(--a),var(--c) var(--a),var(--c) var(--b),#484e4f var(--b),#484e4f);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;margin-top:-4px;background:var(--c);box-shadow:0 0 0 2px #111516}
+input[type=range]::-moz-range-track{background:#454848;height:3px}
+input[type=range]::-moz-range-thumb{background:var(--c);width:11px;height:11px;border-radius:50%;border:0}
+.muted input{opacity:.32}.muted label{color:#878887}
+.actions{margin-top:17px;padding-top:16px;border-top:1px solid var(--line);gap:8px}
+select{background:#1d2222;color:var(--paper);border:1px solid var(--line);min-width:0;flex:1;font:inherit;font-size:13px;height:37px;border-radius:4px;padding:0 9px;cursor:pointer}
+.strong{color:#edc48f;border-color:#645441}
+footer{margin:28px auto 0;padding:17px 0 27px;border-top:1px solid var(--line);color:#939998;font-size:12px;gap:8px;line-height:1.6}
+dialog{width:min(94vw,1550px);color:inherit;background:#090c0c;border:1px solid #475250;padding:0}
+dialog::backdrop{background:#030606e6}video{display:block;width:100%;max-height:78vh}
+.footline{padding:13px 18px}.footline button{font-size:14px}
+#playerror{padding:20px 16px;line-height:1.7}
+@media(max-width:940px){
+ .columns{grid-template-columns:1fr;gap:24px}
+ header{height:56px}.index{font-size:10px}.mark{font-size:13px}h1{font-size:26px;gap:9px}.head{padding:18px 0}
+ .strip{padding-top:14px}.panel{border-top:1px solid var(--line);padding-top:18px}
+ .status{padding:10px 0 14px}.desc{margin-top:11px}footer{display:block}
+}
+@media(max-width:580px){h1 span,#watch small,.status span:last-child,.switch small,.index .num{display:none}.switch button{padding:8px 12px}.switch{gap:6px}#watch{padding:7px 11px}.mark{gap:8px}.brand-icon{width:30px}}
+</style>
+</head>
+<body>
+<header>
+<div class="mark"><svg viewBox="0 0 44 32" class="brand-icon" aria-hidden="true">
+<path d="M22 28Q8 17 22 2Q36 17 22 28ZM22 28Q8 29 1 15Q17 13 22 28Q27 13 43 15Q36 29 22 28ZM10 16L8 7Q16 9 17 14M34 16L36 7Q28 9 27 14M11 31H33"/></svg>STUDIO LAB</div>
+<div class="index">LIGHTING <span class="num"> &nbsp; / &nbsp; STUDY</span> &nbsp; 01</div>
+</header>
+<main>
+<div class="head"><h1>荷灯<span>LOTUS  ·  夜水试光</span></h1>
+<button id="watch"><svg viewBox="0 0 16 16"><path d="M2 1L15 8L2 15Z"/></svg>播放小样<small>00:08</small></button></div>
+<div class="columns">
+<section>
+<div class="stage"><canvas id="image" aria-label="实时灯光预览"></canvas><div id="loading">正在读取本地灯组…</div><span id="baseline" hidden>原始光比</span></div>
+<div class="status mono"><span id="stamp"></span><span>1120 × 560 &nbsp; / &nbsp; AgX · sRGB</span></div>
+<div class="switch">
+<button id="a" data-frame="51"><small>F051</small>游光</button>
+<button id="b" data-frame="128" class="on"><small>F128</small>灯明</button>
+<button id="compare">按住看原图</button>
+</div>
+<p class="desc" id="hint">试着关掉「暖光」，保留瓷罩上的亮度，观察内瓣和水面失去的反光。</p>
+</section>
+<aside class="panel">
+<div class="row"><h2>分组调光 <small>EV</small></h2><button class="reset" id="reset">↺&ensp;重置</button></div>
+<div id="mixer"></div>
+<div class="actions"><select id="preset" aria-label="光比预设"><option value="base">原始光比</option><option value="quiet">水暗灯明</option><option value="cold">冷色剪影</option><option value="gold">铜色余晖</option><option value="manual" disabled>自定义</option></select><button id="save" class="strong" title="保存可用于 Blender 和 EXR 的 JSON 光比">导出参数</button></div>
+</aside>
+</div>
+</main>
+<footer><span>预览使用两帧降噪后的近似灯组。精调可用 EXR 原始通道或 Blender 工程。</span><span class="mono">CYCLES &nbsp; • &nbsp; 6 PASSES</span></footer>
+<dialog id="cinema"><video controls playsinline preload="none" src="preview/荷灯.mp4" id="player"></video><div id="playerror" hidden>请保留与本页相邻的 preview 文件夹，也可以直接打开其中的《荷灯》MP4。</div><div class="footline"><span>荷灯 &nbsp; · &nbsp; 24 fps &nbsp; / &nbsp; 立体声</span><button id="close">关闭 &nbsp;×</button></div></dialog>
+<script>
+'use strict'
+const data=/*PAYLOAD*/;
+const $=x=>document.getElementById(x);
+const names=['月色','掠光','流萤','灯面','暖光','岸灯'];
+const colors=['#82bfd7','#edc18d','#f0b870','#ffda99','#f0a35a','#e0c895'];
+const presets={base:[0,0,0,0,0,0],quiet:data.quiet,cold:[.25,-2,-.6,-1.8,-3,-2],gold:[-.92,.9,.42,-.3,.62,-.4]};
+const image=$('image'),ctx=image.getContext('2d',{alpha:false});
+image.width=data.width;image.height=data.height;
+const pixels=ctx.createImageData(data.width,data.height);
+const lookup=new Float32Array(65536);
+for(let i=0;i<32768;i++){
+ const e=i>>10, mantissa=i&1023
+ lookup[i]=e===0 ? mantissa*2**-24 : (1+mantissa/1024)*2**(e-15)
+}
+const ref=[0,0,0,0,0,0], zero=[false,false,false,false,false,false];
+let current=128,ev=[...ref],mute=[...zero],hold=false;
+let lut,source,pending=false,generation=0;
+const N=data.length, logK=(N-1)/Math.log1p(256*1024);
+async function unpack(str){
+ const raw=atob(str),a=new Uint8Array(raw.length)
+ for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i)
+ const stream=new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate'));
+ return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+function draw(){
+ pending=false
+ if(!source||!lut)return
+ const gain=(hold?ref:ev).map((x,k)=>(!hold&&mute[k]?0:2**(x-.26)))
+ const [u,v,w,x,y,z]=gain, rgb=pixels.data, n=source.length/6, a=source;
+ const lut3=3*N, stride=lut3*N;
+ function logCoord(i){
+  const val=lookup[a[i]]*u+lookup[a[i+n]]*v+lookup[a[i+2*n]]*w+lookup[a[i+3*n]]*x+lookup[a[i+4*n]]*y+lookup[a[i+5*n]]*z
+  return Math.min(N-1.00001,logK*Math.log1p(1024*val))
+ }
+ for(let i=0,j=0;i<n;i+=3,j+=4){
+  const r=logCoord(i),g=logCoord(i+1),b=logCoord(i+2);
+  const ix=r|0,iy=g|0,iz=b|0;
+  const ur=r-ix,ug=g-iy,ub=b-iz;
+  const offset=3*ix+iy*lut3+iz*stride;
+  for(let c=0;c<3;c++){
+   const k=offset+c, top=k+stride
+   const low=(1-ug)*((1-ur)*lut[k]+ur*lut[k+3])+ug*((1-ur)*lut[k+lut3]+ur*lut[k+lut3+3])
+   const hi=(1-ug)*((1-ur)*lut[top]+ur*lut[top+3])+ug*((1-ur)*lut[top+lut3]+ur*lut[top+lut3+3])
+   rgb[j+c]=low+(hi-low)*ub
+  }
+  rgb[j+3]=255
+ }
+ ctx.putImageData(pixels,0,0)
+}
+function request(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+function sync(){
+ for(let i=0;i<6;i++){
+  let input=$('level'+i),out=$('out'+i),eye=$('eye'+i)
+  input.value=ev[i]; input.setAttribute('aria-valuetext',ev[i].toFixed(2)+' EV')
+  out.textContent=mute[i]?'关':(ev[i]>0?'+':'')+ev[i].toFixed(2)
+  $('strip'+i).classList.toggle('muted',mute[i])
+  eye.setAttribute('aria-pressed',String(!mute[i]))
+  eye.title=(mute[i]?'启用':'关闭')+names[i]
+  input.style.setProperty('--a', Math.min(50,50+12.5*ev[i])+'%')
+  input.style.setProperty('--b', Math.max(50,50+12.5*ev[i])+'%')
+ }
+ request()
+}
+function manual(){ $('preset').value='manual';sync() }
+for(let k=0;k<6;k++){
+ const item=document.createElement('div')
+ item.className='strip';item.id='strip'+k;item.style.setProperty('--c',colors[k])
+ item.innerHTML='<div class="rowtitle"><button class="eye" aria-label="'+names[k]+'开关" id="eye'+k+'"><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 9Q12 -6 23 9Q12 24 1 9Z"/><circle cx="12" cy="9" r="3.1"/></svg></button><label for="level'+k+'">'+names[k]+'<small>'+data.order[k]+'</small></label><output id="out'+k+'"></output></div><input type="range" id="level'+k+'" min="-4" max="4" step=".01">'
+ $('mixer').append(item)
+ $('eye'+k).onclick=()=>{mute[k]=!mute[k];manual()}
+ $('level'+k).oninput=e=>{ev[k]=+e.target.value;mute[k]=false;manual()}
+ $('level'+k).ondblclick=()=>{ev[k]=0;mute[k]=false;manual()}
+}
+const cache={}
+async function loadFrame(f){
+ const token=++generation
+ current=f
+ $('a').classList.toggle('on',f===51);$('b').classList.toggle('on',f===128)
+ $('stamp').textContent='F'+String(f).padStart(3,'0')+'   /   '+(f/24).toFixed(3)+' s'
+ $('hint').textContent=f===128?'关掉「暖光」，让瓷罩保持原亮度，观察内瓣和水面的反光。':'关掉「流萤」，看看哪几道金边来自飞过的光点。灯芯此时未亮，灯面和暖光的作用很小。'
+ $('loading').hidden=false
+ try {
+   if(!lut)lut=await unpack(data.lut)
+   if(!cache[f])cache[f]=new Uint16Array((await unpack(data.planes[f])).buffer)
+   if(token!==generation)return
+   data.planes[f]=''
+   source=cache[f]
+   sync()
+   $('loading').hidden=true
+ } catch(e){$('loading').textContent='灯组未能解压。请用新版 Chrome 或 Safari 打开。';console.error(e)}
+}
+$('a').onclick=()=>loadFrame(51);$('b').onclick=()=>loadFrame(128)
+function apply(name){ev=[...presets[name]];mute=[...zero];$('preset').value=name;sync()}
+$('preset').onchange=e=>apply(e.target.value)
+$('reset').onclick=()=>apply('base')
+function compare(press){
+ hold=press;$('baseline').hidden=!hold;$('compare').classList.toggle('on',hold);request()
+}
+$('compare').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);compare(true)}
+$('compare').onlostpointercapture=()=>compare(false)
+$('compare').onkeydown=e=>{if(e.key===' '||e.key==='Enter')compare(true)}
+$('compare').onkeyup=()=>compare(false)
+window.addEventListener('blur',()=>compare(false))
+$('save').onclick=()=>{
+ const recipe={frame:current,exposure_ev:-.26,gains:Object.fromEntries(data.order.map((v,i)=>[v,mute[i]?0:2**ev[i]]))}
+ const tag=document.createElement('a')
+ tag.download='lotus-'+current+'.json';tag.href=URL.createObjectURL(new Blob([JSON.stringify(recipe,null,2)],{type:'application/json'}))
+ tag.click();setTimeout(()=>URL.revokeObjectURL(tag.href),2000)
+}
+$('watch').onclick=async()=>{$('cinema').showModal();try{await $('player').play()}catch(e){$('playerror').hidden=false}}
+$('close').onclick=()=>$('cinema').close()
+$('cinema').onclose=()=>$('player').pause()
+loadFrame(128)
+</script>
+</body>
+</html>

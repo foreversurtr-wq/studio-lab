@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23101110%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23ffac78%22%20stroke-width%3D%228%22%20pathLength%3D%2260%22%20stroke-dasharray%3D%228.65%201.35%22%20transform%3D%22rotate%2825%2016%2016%29%22%2F%3E%3C%2Fsvg%3E">
+<title>Lotus · Interactive Relighter — Studio Lab</title>
+<style>
+@@css@@
+header{border-bottom:1px solid var(--line)}
+main{padding:clamp(28px,4vw,64px) 0}
+h1{margin:10px 0 28px}h1 i{color:var(--hot)}
+h1 span{font:16px sans-serif;letter-spacing:.1em;margin-left:18px;color:var(--dim)}
+fieldset{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,380px);align-items:start;gap:clamp(20px,3vw,52px)}
+fieldset:disabled{opacity:.5}
+.monitor{background:#070807;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.monitor .line{padding:14px 18px}
+#mode{color:var(--hot)}
+canvas{display:block;width:100%;aspect-ratio:2}
+#status{color:var(--hot);padding:16px}
+.presets{margin:22px 0 16px}
+#compare{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#compare.active{color:var(--bg);background:var(--ink)}
+aside{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+aside h2{font:500 19px sans-serif;letter-spacing:0}
+#reset{color:var(--hot);font-size:14px;padding:4px}
+.channel{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+.channel small{margin-left:8px}
+.channel button{border:1px solid var(--line);font:11px var(--mono);padding:5px 8px;border-radius:4px;color:var(--dim)}
+.channel button[aria-pressed=true]{color:var(--hot)}
+.channel input{margin:6px 0 0}
+.channel:has([aria-pressed=true]) input{opacity:.35}
+#export{width:100%;margin-top:6px}
+.note{margin-top:24px;max-width:48em;font-size:14px;line-height:1.9}
+@media(max-width:940px){
+ fieldset{grid-template-columns:minmax(0,1fr)}
+ #channels{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+ .channel{margin:6px 0}
+}
+@media(max-width:660px){
+ h1 span{display:block;margin:12px 0 0}
+ #channels{display:block}
+ .monitor .line{padding:10px}
+ .monitor small{font-size:10px}
+ .presets{gap:6px;margin-top:12px}.presets .chip{padding:6px 10px}
+ aside{padding:16px}
+ .monitor{position:sticky;top:0;z-index:1}
+ fieldset>div{display:contents}
+ .presets,.note{margin:0}
+ .presets{display:grid;grid-template-columns:1fr 1fr}
+ .note{grid-row:5}
+}
+</style>
+</head>
+<body>
+<header><div class="bar wrap"><a class="brand" href="index.html"><span class="mark"></span>Studio Lab</a><a href="index.html#gallery">← Back to gallery</a></div></header>
+<main class="wrap">
+  <div class="eyebrow">Lotus · 荷灯 &nbsp; / &nbsp; Frame 128</div>
+  <h1>Interactive <i>Relighter</i><span>六组光线性调光台</span></h1>
+  <p id="status" role="status">正在解码 EXR 灯组…</p>
+  <fieldset id="desk" disabled aria-label="荷灯调光台">
+    <div>
+      <div class="monitor">
+        <div class="line"><small id="mode" aria-live="polite">Default</small><small>EXR · LINEAR REC.709</small></div>
+        <canvas id="view" width="384" height="192" role="img" aria-label="荷灯第 128 帧调光预览"></canvas>
+        <div class="line"><small>384 × 192</small><small>AgX inset → sRGB &nbsp; / &nbsp; −0.26 EV</small></div>
+      </div>
+      <div class="actions presets" role="group" aria-label="预设" id="presets"></div>
+      <button class="btn" id="compare">Hold to Compare Original</button>
+      <p class="note">拖动滑杆改变各组光的曝光。每增加 1 EV，线性亮度翻倍。按住对比键查看原图，松开继续调光。Quiet Water 按四个区域的测光目标拟合，压暗水面并保留瓷罩亮度。预览采用降采样与近似色调映射，导出的 JSON 保存线性增益。</p>
+    </div>
+    <aside>
+      <div class="line"><h2>Light Groups</h2><button id="reset">↺ Reset</button></div>
+      <div id="channels"></div>
+      <button class="btn primary" id="export">Export JSON Gains ↓</button>
+    </aside>
+  </fieldset>
+</main>
+<script type="application/json" id="data">@@data@@</script>
+<script>
+'use strict';
+const $ = id=>document.getElementById(id);
+async function inflate(encoded,size) {
+  const bytes = Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const result = new Uint8Array(await new Response(stream).arrayBuffer());
+  if (result.length!==size) throw new Error('灯组数据长度有误');
+  return result;
+}
+async function setup() {
+  if (!window.DecompressionStream) throw new Error('需要支持 DecompressionStream 的新版浏览器');
+  const data = JSON.parse($('data').textContent);
+  const {width,height,names,peak,scale} = data;
+  const count = width*height*3;
+  const [codes,lut] = await Promise.all([inflate(data.lights,count*names.length),inflate(data.lut,65536)]);
+  const decode = Float32Array.from({length:256},(_,i)=>Math.expm1(i/255*Math.log1p(peak*scale))/scale);
+  const basis = Float32Array.from(codes,c=>decode[c]);
+  const ctx = $('view').getContext('2d',{alpha:false});
+  const frame = ctx.createImageData(width,height), rgb = frame.data;
+  const linear = new Float32Array(count);
+  const presets = {
+    'Default':names.map(()=>1),
+    'Quiet Water':data.quiet,
+    'Ember Only':names.map(n=>Number(n==='Ember')),
+    'Cool Dusk':[1.8,.8,.55,.65,.24,1.3]
+  };
+  let active, comparing = false;
+  const channels = names.map((name,i)=>{
+    const container = document.createElement('div');
+    container.className = 'channel';
+    const line = document.createElement('div');
+    line.className = 'line';
+    const label = document.createElement('label');
+    label.htmlFor = name;
+    label.textContent = name;
+    const sub = document.createElement('small');
+    sub.textContent = ['月色','掠光','流萤','灯面','暖光','岸灯'][i];
+    label.append(sub);
+    const value = document.createElement('output');
+    value.setAttribute('for',name);
+    const mute = document.createElement('button');
+    mute.textContent = 'Mute';
+    mute.setAttribute('aria-label','Mute '+name);
+    const range = document.createElement('input');
+    Object.assign(range,{type:'range',id:name,min:-4,max:3,step:.01,value:0});
+    line.append(label,value,mute);
+    container.append(line,range);
+    $('channels').append(container);
+    const ch = {range,value,mute,gain:1,muted:false};
+    range.oninput = ()=>{
+      ch.gain=2**range.valueAsNumber;
+      ch.muted=false;
+      active='Custom';
+      update();
+    };
+    mute.onclick = ()=>{ch.muted=!ch.muted;active='Custom';update()};
+    return ch;
+  });
+  function gains() {return channels.map(ch=>ch.muted?0:ch.gain)}
+  function display(x) {return lut[Math.min(65535,Math.round(Math.sqrt(x/(peak*8))*65535))]}
+  function draw() {
+    const weights = comparing ? presets.Default : gains();
+    linear.fill(0);
+    weights.forEach((gain,i)=>{
+      if (gain===0) return;
+      const start = i*count;
+      for (let j=0;j<count;j++) linear[j]+=basis[start+j]*gain;
+    });
+    for (let j=0,k=0;j<count;j+=3,k+=4) {
+      const r=linear[j], g=linear[j+1], b=linear[j+2];
+      const inset=.15*(.2126*r+.7152*g+.0722*b);
+      rgb[k]=display(.85*r+inset);
+      rgb[k+1]=display(.85*g+inset);
+      rgb[k+2]=display(.85*b+inset);
+      rgb[k+3]=255;
+    }
+    ctx.putImageData(frame,0,0);
+    $('mode').textContent = comparing?'Original':active;
+  }
+  function update() {
+    for (const ch of channels) {
+      const ev = Math.log2(ch.gain);
+      ch.range.value = ev;
+      ch.value.value = ch.muted?'Off':(ev>0?'+':'')+ev.toFixed(2)+' EV';
+      ch.mute.setAttribute('aria-pressed',ch.muted);
+    }
+    for (const btn of $('presets').children) btn.setAttribute('aria-pressed',active===btn.textContent);
+    draw();
+  }
+  function preset(key) {
+    active=key;
+    presets[key].forEach((gain,i)=>{
+      channels[i].muted=gain===0;
+      channels[i].gain=gain||1;
+    });
+    update();
+  }
+  for (const key of Object.keys(presets)) {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = key;
+    btn.onclick = ()=>preset(key);
+    $('presets').append(btn);
+  }
+  const compare = $('compare');
+  function hold(value) {
+    if (comparing===value) return;
+    comparing=value;
+    compare.classList.toggle('active',value);
+    draw();
+  }
+  compare.onpointerdown = e=>{compare.setPointerCapture(e.pointerId);hold(true)};
+  compare.onlostpointercapture = compare.onpointerup = compare.onpointercancel = ()=>hold(false);
+  compare.onkeydown = e=>{
+    if ([' ','Enter'].includes(e.key)) {e.preventDefault();hold(true)}
+  };
+  compare.onkeyup = e=>{if ([' ','Enter'].includes(e.key)) hold(false)};
+  window.addEventListener('blur',()=>hold(false));
+  compare.onblur = ()=>hold(false);
+  $('reset').onclick = ()=>preset('Default');
+  $('export').onclick = ()=>{
+    const weights = gains();
+    const recipe = {frame:data.frame,exposure_ev:data.exposure,gains:Object.fromEntries(names.map((n,i)=>[n,weights[i]]))};
+    const a = document.createElement('a');
+    a.download = 'lotus-0128.json';
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(recipe,null,2)],{type:'application/json'}));
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  preset('Default');
+  $('desk').disabled=false;
+  $('status').hidden=true;
+}
+setup().catch(error=>{$('status').textContent='预览无法加载。'+error.message+'。请检查页面文件或升级浏览器。'});
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "shot": "firstlight",
+  "frame": 92,
+  "fps": 24,
+  "resolution": [1280, 720],
+  "camera": "Cam_Dial at F92. Lens ranges over the shot are 47–54 mm (Cam_Dial, f/7.1) and 46–49 mm (Cam_Mech, f/8.8).",
+  "world_unit": "m",
+  "material_model": "Cycles Principled BSDF with Filtered bronze, timber, emissive practicals and a local Volume Coefficients medium",
+  "texture_roles": {
+    "microsurface.assets / SL Mean": "Packed float mean tangent slopes, Non-Color",
+    "microsurface.assets / SL Products": "Packed float second moments of slopes, Non-Color",
+    "microsurface.timber": "Procedural wood color, roughness and bump",
+    "source/scene.py finish": "Object-space noise drives base color and bump",
+    "collections/lighting/volume.py": "Advected world-space noise modulates dust"
+  },
+  "alpha_mode": "none (RGB PNG)",
+  "color_space": "Linear Rec.709 scene and compositor, display-referred 16-bit sRGB PNG",
+  "ocio_config": "Blender 5.2 datafiles/colormanagement/config.ocio reference. Render-time config and LUT hashes unrecorded.",
+  "display": "sRGB",
+  "view": "AgX - Medium High Contrast, 0 EV, gamma 1",
+  "viewing_target": {
+    "description": "Web and macOS sRGB display-referred H.264 High 4.1, 1-13-1, TV range. Preserve the AgX PNG transfer and use only the BT.709 matrix for RGB to YCbCr.",
+    "codec_name": "h264",
+    "profile": "High",
+    "level": 41,
+    "crf": 16,
+    "pix_fmt": "yuv420p",
+    "color_primaries": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_space": "bt709",
+    "color_range": "tv"
+  },
+  "passes": [
+    "Combined", "Emission", "Volume Direct",
+    "Combined_MorningSun", "Combined_RimBronze", "Combined_HallFill"
+  ],
+  "verification_state": "Blender 5.2.3 LTS Metal HD, 1280×720, 24 spp, F0–119 on both cameras. Only Combined and Emission connect to the compositor. All three edits use the original RGB PNGs, placeholder=false and flow=watch. Each decoded 120 frames without corruption. Against the approved opening PNGs, absolute mean Y shifts were below 0.022 codes and MAE below 0.602. Worst-frame BRNG was 0.095812% under the 0.5% compression tolerance. Human review pending."
+}
