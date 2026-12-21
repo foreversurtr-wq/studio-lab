@@ -4,6 +4,7 @@ from dataclasses import replace
 from fractions import Fraction
 import json
 from math import dist
+import os
 from pathlib import Path
 import random
 import sys
@@ -217,14 +218,20 @@ class StoryboardTests(unittest.TestCase):
         self.assertEqual((timeline.frames, timeline.cuts), (360, [144, 216, 312]))
         self.assertEqual((timeline.name, timeline.fps, timeline.width, timeline.height),
                          (FILM.title, 24, 1280, 720))
-        self.assertEqual(timeline.video[2].source, 'rushes/门铃 take 2.mov')
+        self.assertEqual(timeline.video[2].source, os.fspath(Path('rushes/门铃 take 2.mov')))
         for video, audio in zip(timeline.video, timeline.audio[0]):
             self.assertEqual(video.source, audio.source)
             self.assertEqual(video.at-video.start, audio.at-audio.start)
         self.assertEqual(timeline.audio_anchors()['C:audio']['sample'], 408000)
         with TemporaryDirectory(prefix='storyboard-') as directory:
-            paths = timeline.export(Path(directory) / 'edit')
-            loaded = Timeline.load(paths['json'])
+            work = Path(directory).resolve()
+            previous = Path.cwd()
+            os.chdir(work)
+            try:
+                paths = timeline.export(work / 'edit')
+                loaded = Timeline.load(paths['json'])
+            finally:
+                os.chdir(previous)
             self.assertEqual(loaded, timeline)
             otio = json.loads(paths['otio'].read_text(encoding="utf-8"))
             tracks = {t['name']: t for t in otio['tracks']['children']}

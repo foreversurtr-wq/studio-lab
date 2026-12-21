@@ -269,7 +269,7 @@ class Timeline:
             origin = opts.pop("source_root", None)
             if directory is not None:
                 base = Path(directory).resolve()
-                relative = origin is not None and (base / origin).resolve() == Path.cwd()
+                relative = origin is not None and (base / origin).resolve() == Path.cwd().resolve()
         def source(path):
             if base is None or Path(path).is_absolute():
                 return path
@@ -309,8 +309,9 @@ class Timeline:
                 urls[source] = path.as_uri() if path.is_absolute() else quote(path.as_posix())
         if portable:
             project["media_base"] = "."
-            if directory.drive == Path.cwd().drive and all(not Path(s).is_absolute() for s in urls):
-                project["source_root"] = Path(os.path.relpath(Path.cwd(), directory)).as_posix()
+            cwd = Path.cwd().resolve()
+            if directory.drive == cwd.drive and all(not Path(s).is_absolute() for s in urls):
+                project["source_root"] = Path(os.path.relpath(cwd, directory)).as_posix()
         content = {"json": _json(project), "fcpxml": _fcpxml(self, urls),
                    "otio": _json(_otio(self, urls)), "edl": _edl(self, "V1", reels)}
         for key in self.tracks:
